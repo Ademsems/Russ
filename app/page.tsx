@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import HomeClient from "./HomeClient";
 import { getHeroImage } from "@/lib/getHeroImage";
 import { fetchContent, getContent, toFallbackMap } from "@/lib/content";
-import { SHEET_CSV_HOME } from "@/lib/config";
+import { SHEET_CSV_HOME, SHEET_CSV_HYDRUS } from "@/lib/config";
 import homeContent from "@/content/home.json";
+import hydrusJson from "@/content/hydrus.json";
 
 export const revalidate = 60;
 
@@ -20,7 +21,8 @@ const SLUGS = [
 
 export default async function HomePage() {
   const products = SLUGS.map((p) => ({ ...p, heroImage: getHeroImage(p.slug) }));
-  const sheetContent = await fetchContent(SHEET_CSV_HOME);
+  const [sheetContent, hydrusSheet] = await Promise.all([fetchContent(SHEET_CSV_HOME), fetchContent(SHEET_CSV_HYDRUS)]);
   const content = getContent(sheetContent, toFallbackMap(homeContent));
-  return <HomeClient products={products} content={content} />;
+  const hydrusContent = getContent(hydrusSheet, toFallbackMap(hydrusJson));
+  return <HomeClient products={products} content={content} hydrusContent={hydrusContent} />;
 }

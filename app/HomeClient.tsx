@@ -5,8 +5,7 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import ContactForm from "@/components/ContactForm";
 import WhatsAppButton from "@/components/WhatsAppButton";
-import ProductCarousel from "@/components/ProductCarousel";
-import type { CarouselSlide } from "@/components/ProductCarousel";
+import HydrusScanHero from "@/components/HydrusScanHero";
 import type { ContentMap } from "@/lib/content";
 
 interface Product {
@@ -20,6 +19,7 @@ interface Product {
 interface HomeClientProps {
   products: Product[];
   content: ContentMap;
+  hydrusContent: ContentMap;
 }
 
 const pillarFallback = [
@@ -63,90 +63,14 @@ const productTaglineKeys: Record<string, { key: string; fallback: string }> = {
   "GNSS Compass": { key: "home.products.tagline_gnss_compass", fallback: "All-in-one satellite compass delivering precise heading and positioning." },
 };
 
-export default function HomeClient({ products, content }: HomeClientProps) {
+export default function HomeClient({ products, content, hydrusContent }: HomeClientProps) {
   const c = (key: string, fallback = "") => content[key] || fallback;
+  const h = (key: string, fallback = "") => hydrusContent[key] || fallback;
 
-  const carouselSlides: CarouselSlide[] = products
-    .filter((p): p is Product & { heroImage: string } => p.heroImage !== null)
-    .map((p) => ({ name: p.name, href: p.href, heroImage: p.heroImage }));
 
   return (
     <>
-      {/* Hero */}
-      <section className="relative bg-[#163F7A] min-h-screen flex items-center overflow-hidden">
-        <div
-          className="absolute inset-0 opacity-[0.06]"
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(0,184,159,0.8) 1px, transparent 1px), linear-gradient(90deg, rgba(0,184,159,0.8) 1px, transparent 1px)",
-            backgroundSize: "80px 80px",
-          }}
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(ellipse at 20% 50%, rgba(30,95,191,0.5) 0%, transparent 60%), radial-gradient(ellipse at 80% 30%, rgba(0,184,159,0.15) 0%, transparent 50%)",
-          }}
-        />
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-20">
-          <motion.div
-            initial="hidden"
-            animate="visible"
-            variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.15 } } }}
-            className="max-w-3xl"
-          >
-            <motion.div variants={fadeUp} className="mb-5">
-              <span className="inline-block text-[#00B89F] text-xs font-semibold tracking-[0.25em] uppercase border border-[#00B89F]/30 px-3 py-1 rounded-full">
-                {c("home.hero.badge", "Authorised Dealer · Slovakia · CZ · AT · HU")}
-              </span>
-            </motion.div>
-            <motion.h1
-              variants={fadeUp}
-              className="text-5xl sm:text-6xl lg:text-7xl font-bold text-white leading-[1.08] mb-6"
-            >
-              {c("home.hero.headline_line1", "Precision Navigation Technology,")}{" "}
-              <span className="text-[#00B89F]">{c("home.hero.headline_accent", "Delivered.")}</span>
-            </motion.h1>
-            <motion.p variants={fadeUp} className="text-lg text-white/60 leading-relaxed max-w-xl mb-10">
-              {c(
-                "home.hero.subheadline",
-                "RKC Technology is the authorised dealer for Advanced Navigation across Slovakia, the Czech Republic, Austria, and Hungary — bringing world-class underwater, marine, and inertial navigation systems to Central Europe."
-              )}
-            </motion.p>
-            <motion.div variants={fadeUp} className="flex flex-wrap gap-4">
-              <Link
-                href="#products"
-                className="px-6 py-3 bg-[#1E5FBF] text-white font-semibold text-sm rounded-lg hover:bg-[#163F7A] border border-white/20 transition-colors"
-              >
-                {c("home.hero.cta_primary", "Explore Products")}
-              </Link>
-              <Link
-                href="#contact"
-                className="px-6 py-3 border border-white/30 text-white font-semibold text-sm rounded-lg hover:border-white/60 hover:bg-white/5 transition-colors"
-              >
-                {c("home.hero.cta_secondary", "Get In Touch")}
-              </Link>
-            </motion.div>
-          </motion.div>
-        </div>
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.2, duration: 0.6 }}
-          className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
-        >
-          <span className="text-white/30 text-xs tracking-widest uppercase">{c("home.hero.scroll_label", "Scroll")}</span>
-          <motion.div
-            animate={{ y: [0, 6, 0] }}
-            transition={{ repeat: Infinity, duration: 1.5 }}
-            className="w-px h-8 bg-gradient-to-b from-white/30 to-transparent"
-          />
-        </motion.div>
-      </section>
-
-      {/* Carousel — only renders when at least one hero image exists */}
-      {carouselSlides.length > 0 && <ProductCarousel slides={carouselSlides} />}
+      <HydrusScanHero c={c} h={h} />
 
       {/* Products */}
       <section id="products" className="py-24 bg-[#F8FAFC] overflow-hidden">
