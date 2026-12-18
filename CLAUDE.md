@@ -220,7 +220,7 @@ source of truth — there is no separate JS/TS config file.
 
 ---
 
-### Homepage hero prototype (branch `prototype/hydrus-hero`, not merged)
+### Homepage hero + scroll reveals (merged to main from `prototype/hydrus-hero`; revert with `git revert -m 1 58c0e9a`)
 
 - `components/HydrusScanHero.tsx` replaces the old blue-grid hero and the product carousel.
   A 260vh section with a sticky stage: the official Advanced Navigation X-ray render
