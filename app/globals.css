@@ -91,6 +91,15 @@ body {
   overflow-x: clip; /* belt-and-braces: belt for browsers that need it on body too */
 }
 
+/* Kinetic headings: clipped line each word slides up out of */
+.kinetic-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding: 0.08em 0.06em 0.14em 0;
+  margin: -0.08em -0.06em -0.14em 0;
+}
+
 /* Hydrus scan hero */
 .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
 .grain {
