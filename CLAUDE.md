@@ -108,7 +108,8 @@ something (e.g. i18n, linting), that is stated explicitly rather than assumed.
 │   ├── FeatureCard.tsx
 │   ├── FeatureVideo.tsx           # Hydrus click-to-fullscreen video player
 │   ├── ImageWithFallback.tsx      # Crash-safe image wrapper, used site-wide
-│   ├── ProductCarousel.tsx        # Homepage auto-advancing product hero carousel
+│   ├── HydrusScanHero.tsx         # Homepage hero (branch prototype/hydrus-hero) — scroll-driven X-ray scan of the Hydrus render
+│   ├── ProductCarousel.tsx        # Product carousel — no longer used on the homepage in the prototype branch
 │   ├── ProductGallery.tsx         # Numbered product image gallery + lightbox
 │   ├── ProductHero.tsx
 │   └── WhatsAppButton.tsx
@@ -218,6 +219,30 @@ source of truth — there is no separate JS/TS config file.
   not an existing pattern to reuse.
 
 ---
+
+### Homepage hero prototype (branch `prototype/hydrus-hero`, not merged)
+
+- `components/HydrusScanHero.tsx` replaces the old blue-grid hero and the product carousel.
+  A 260vh section with a sticky stage: the official Advanced Navigation X-ray render
+  (`public/images/hydrus/hydrus-01.png`) starts as a faint ghost, a scan line driven by scroll
+  progress reveals it via `clip-path`, then three callouts and the four Hydrus stats appear.
+- **All wording is existing copy:** home hero keys (`home.hero.*`) and Hydrus keys
+  (`hydrus.capabilities.cap1/5/6_title`, `hydrus.hero.stat1–4_*`). `app/page.tsx` therefore
+  also fetches `SHEET_CSV_HYDRUS` + `content/hydrus.json` and passes `hydrusContent` to
+  `HomeClient`.
+- Hero palette: ground `#05080D`, single accent `#5B8CFF`; specs/labels in **JetBrains Mono**
+  (`.mono` class, loaded in `globals.css` next to Inter). Navbar switched to the same dark
+  ground with a white CTA.
+- **Framer gotcha:** `useScroll({ target, offset })` values fed straight into opacity
+  transforms get hardware-accelerated via native ScrollTimeline and mis-map the target offsets
+  (values ran backwards). The component routes progress through a function transform
+  (`useTransform(raw, v => v)`) to opt out. Keep that if you touch it.
+- Reduced motion: no sticky scroll, render fully revealed, callouts and stats static.
+- Callout anchor points are fractions of the 1317×857 render. If the render file changes,
+  re-check them. The "AI-Enhanced INS" callout points at the central electronics. Confirm
+  with the client that this placement is right before merging.
+- GNSS gallery: `gnss-compass-04/05/06` (which were Hydrus, Subsonus and Subsonus Tag images)
+  were removed in this branch.
 
 ## 4. Asset & Image/Video Safety Architecture
 
