@@ -108,7 +108,8 @@ something (e.g. i18n, linting), that is stated explicitly rather than assumed.
 │   ├── FeatureCard.tsx
 │   ├── FeatureVideo.tsx           # Hydrus click-to-fullscreen video player
 │   ├── ImageWithFallback.tsx      # Crash-safe image wrapper, used site-wide
-│   ├── ProductCarousel.tsx        # Homepage auto-advancing product hero carousel
+│   ├── HydrusScanHero.tsx         # Homepage hero (branch prototype/hydrus-hero) — scroll-driven X-ray scan of the Hydrus render
+│   ├── ProductCarousel.tsx        # Product carousel — no longer used on the homepage in the prototype branch
 │   ├── ProductGallery.tsx         # Numbered product image gallery + lightbox
 │   ├── ProductHero.tsx
 │   └── WhatsAppButton.tsx
@@ -218,6 +219,68 @@ source of truth — there is no separate JS/TS config file.
   not an existing pattern to reuse.
 
 ---
+
+### Homepage hero prototype (branch `prototype/hydrus-hero`, not merged)
+
+- `components/HydrusScanHero.tsx` replaces the old blue-grid hero and the product carousel.
+  A 260vh section with a sticky stage: the official Advanced Navigation X-ray render
+  (`public/images/hydrus/hydrus-01.png`) starts as a faint ghost, a scan line driven by scroll
+  progress reveals it via `clip-path`, then three callouts and the four Hydrus stats appear.
+- **All wording is existing copy:** home hero keys (`home.hero.*`) and Hydrus keys
+  (`hydrus.capabilities.cap1/5/6_title`, `hydrus.hero.stat1–4_*`). `app/page.tsx` therefore
+  also fetches `SHEET_CSV_HYDRUS` + `content/hydrus.json` and passes `hydrusContent` to
+  `HomeClient`.
+- Hero palette: ground `#05080D`, single accent `#5B8CFF`; specs/labels in **JetBrains Mono**
+  (`.mono` class, loaded in `globals.css` next to Inter). Navbar switched to the same dark
+  ground with a white CTA.
+- **Framer gotcha:** `useScroll({ target, offset })` values fed straight into opacity
+  transforms get hardware-accelerated via native ScrollTimeline and mis-map the target offsets
+  (values ran backwards). The component routes progress through a function transform
+  (`useTransform(raw, v => v)`) to opt out. Keep that if you touch it.
+- Reduced motion: no sticky scroll, render fully revealed, callouts and stats static.
+- Callout anchor points are fractions of the 1317×857 render. If the render file changes,
+  re-check them. The "AI-Enhanced INS" callout points at the central electronics. Confirm
+  with the client that this placement is right before merging.
+- GNSS gallery: `gnss-compass-04/05/06` (which were Hydrus, Subsonus and Subsonus Tag images)
+  were removed in this branch.
+
+#### Homepage below the hero: scroll reveals + stacking product deck (same branch)
+
+- **Palette (dark sections):** Products and "Why RKC" use ground `#05080D`, card surface
+  `#0A0F18`, image panel `#0F1522`, hairlines `rgba(255,255,255,0.10)`, accent `#5B8CFF`,
+  body `white/55–65`. Labels/counters/stat values use `.mono`, uppercase, 11px, `0.2em`.
+  Contact stays light (`#F8FAFC`) so the form is readable; the dark→light change is a hard edge.
+  One easing for all new motion: `cubic-bezier(0.19, 1, 0.22, 1)`. No `x: ±50` slide-ins any
+  more on the homepage, no hover lift/scale (hover only changes a border colour).
+- **`components/KineticHeading.tsx`** (ported from Dunajmedia): one semantic heading, each word
+  slides up out of a clipped line once. No italic accent face here: accent words get inline
+  `color: #5B8CFF`. Needs the `.kinetic-word` rule in `globals.css`. Children must be a plain
+  string (pass the `c(...)` result), otherwise it renders a normal heading. Used for all
+  homepage `h2`s and the "Why" pillar `h3`s.
+- **`components/StickyCardStack.tsx`** (ported from Dunajmedia): sticky deck, covered cards scale
+  to 0.96 and dim to 0.55 (overlay is `bg-[#05080D]`). Scroll progress goes through
+  `useTransform(raw, v => v)` (same Framer gotcha as the hero). It turns pinning off by itself
+  when a card is taller than the viewport (e.g. 320x640). **The parent section must not have
+  `overflow-hidden`**, clip inside the cards instead. Verified: covered cards go 1 → 0.96 / dim
+  0 → 0.55 while the incoming card stays at 1 / 0.
+- **Product cards:** order Hydrus, Subsonus, Subsonus Tag, GNSS Compass; cards 2 and 4 put the
+  image on the left. Each card shows two stats (stat1, stat2) from that product's own content.
+  `app/page.tsx` fetches all four product sheets in one `Promise.all` and merges over the JSON
+  fallbacks. Stat key prefixes differ: `hydrus.hero.*`, `subsonus.hero.*`,
+  `subsonus_tag.hero.*`, `gnss_compass.hero.*` (underscores for the last two). A missing stat key
+  renders nothing, never an invented value.
+- **`lib/getCardImage.ts`** (build-time, same resolver pattern as §4): a per-slug preferred
+  basename (any extension), falling back to `hero.*`, then `null`. Current picks, all chosen by
+  eye: hydrus `hydrus-04.jpg` (1080x608), subsonus `hero.webp` (1080x608), subsonus-tag
+  `subsonus-tag-09.jpg` (1000x1000, white-background cut-out), gnss-compass `hero.webp`
+  (2560x1707). Cut-outs (`fit: "contain"`) are drawn in a square wrapper with a radial mask so
+  the white photo background feathers into the `#0F1522` panel instead of showing a hard box.
+  Several files are byte-identical across product folders (e.g. `subsonus-tag-01` = Subsonus
+  `hero`), and the Subsonus Tag folder holds no Tag-specific scene photo, only the cut-out.
+- Added visible characters that are not copy keys: the `01 / 04` card counters and the
+  `01`–`03` pillar indices (requested in the design brief). Everything else is existing keys.
+- Reduced motion: reveals and kinetic headings render in their final state, depth scale/dim is
+  off. (Code-level only; the in-app browser could not emulate `prefers-reduced-motion`.)
 
 ## 4. Asset & Image/Video Safety Architecture
 

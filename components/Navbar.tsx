@@ -81,8 +81,8 @@ export default function Navbar() {
     <nav
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled
-          ? "bg-[#163F7A]/97 backdrop-blur-md shadow-lg"
-          : "bg-[#163F7A]"
+          ? "bg-[#05080D]/85 backdrop-blur-md border-b border-white/10"
+          : "bg-[#05080D]/40 backdrop-blur-sm border-b border-transparent"
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -159,7 +159,7 @@ export default function Navbar() {
 
             <Link
               href="/contact"
-              className="ml-2 px-4 py-2 bg-[#1E5FBF] text-white text-sm font-semibold rounded-lg hover:bg-[#163F7A] border border-white/20 transition-colors"
+              className="ml-2 px-4 py-2 bg-white text-[#05080D] text-sm font-semibold rounded-sm hover:bg-white/90 transition-colors"
             >
               Get In Touch
             </Link>
@@ -184,7 +184,7 @@ export default function Navbar() {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.2 }}
-            className="md:hidden bg-[#163F7A] border-t border-white/10 overflow-hidden"
+            className="md:hidden bg-[#05080D] border-t border-white/10 overflow-hidden"
           >
             <div className="px-4 py-4 space-y-1">
               <Link href="/" className="block px-3 py-2 text-white/80 hover:text-white text-sm font-medium rounded">
